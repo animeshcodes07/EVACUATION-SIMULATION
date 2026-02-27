@@ -10,6 +10,7 @@ function App() {
   const [simulationState, setSimulationState] = useState('SETUP'); // SETUP, PLAYING, PAUSED, ENDED
   const [peopleCount, setPeopleCount] = useState(50);
   const [speed, setSpeed] = useState(2);
+  const [alarmActive, setAlarmActive] = useState(false); // Fire Alarm State
 
   const [grid, setGrid] = useState(() => createMap(COLS, ROWS));
   const [agents, setAgents] = useState([]);
@@ -18,6 +19,16 @@ function App() {
   const safeCountRef = useRef(0);
   const casualtiesCountRef = useRef(0);
   const tickRef = useRef(0);
+
+  // Auto-dismiss the toast notification after 5 seconds
+  useEffect(() => {
+    if (alarmActive) {
+      const timer = setTimeout(() => {
+        setAlarmActive(false);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [alarmActive]);
 
   // Simulation Loop
   useEffect(() => {
@@ -69,6 +80,7 @@ function App() {
     tickRef.current = 0;
     setStats({ time: 0, safe: 0, casualties: 0 });
     setSimulationState('SETUP');
+    setAlarmActive(false);
   };
 
   // Agent Initialization
@@ -120,10 +132,26 @@ function App() {
     });
   };
 
+  const triggerFireAlarm = () => {
+    setAlarmActive(true);
+    // In a real application, an API call would go here
+  };
+
   const remaining = agents.filter(a => a.alive && !a.safe).length;
 
   return (
     <div className="app-container">
+      {/* Toast Notification */}
+      {alarmActive && (
+        <div className="toast-notification">
+          <div className="toast-icon">🚨</div>
+          <div className="toast-content">
+            <div className="toast-title">Fire Alarm Activated</div>
+            <div className="toast-message">Message has been sent to the respective officers.</div>
+          </div>
+        </div>
+      )}
+
       {/* Sidebar Controls */}
       <div className="sidebar glass-panel">
         <div className="header">
@@ -157,6 +185,17 @@ function App() {
             Set Fire Start Location
           </button>
         </div>
+
+        {/* New 2026 Fire Alarm Emergency Action */}
+        <div className="control-group" style={{ marginTop: 'auto' }}>
+          <div className="control-label" style={{ color: 'var(--fire-color)' }}>Emergency Actions</div>
+          <button
+            className="btn btn-alarm"
+            onClick={triggerFireAlarm}
+          >
+            🚨 Trigger Fire Alarm
+          </button>
+        </div>
       </div>
 
       {/* Main Content Area */}
@@ -167,22 +206,22 @@ function App() {
 
         {/* Bottom Panel: Playback & Stats */}
         <div className="bottom-panel glass-panel">
-          <div className="control-group" style={{ flexDirection: "row", alignItems: "center", gap: "16px" }}>
+          <div className="control-group" style={{ flexDirection: "row", alignItems: "center", gap: "24px" }}>
             {simulationState === 'SETUP' || simulationState === 'PAUSED' || simulationState === 'ENDED' ? (
               <button
                 className="btn btn-primary"
-                style={{ width: "120px", height: "48px", fontSize: "1.1rem" }}
+                style={{ width: "140px", height: "52px", fontSize: "1.2rem", letterSpacing: "1px" }}
                 onClick={() => simulationState === 'ENDED' ? handleReset() : setSimulationState('PLAYING')}
               >
                 {simulationState === 'SETUP' ? 'START' : simulationState === 'ENDED' ? 'RESTART' : 'RESUME'}
               </button>
             ) : (
-              <button className="btn" style={{ width: "120px", height: "48px", fontSize: "1.1rem" }} onClick={() => setSimulationState('PAUSED')}>
+              <button className="btn" style={{ width: "140px", height: "52px", fontSize: "1.2rem", letterSpacing: "1px" }} onClick={() => setSimulationState('PAUSED')}>
                 PAUSE
               </button>
             )}
 
-            <div className="control-group" style={{ gap: "4px" }}>
+            <div className="control-group" style={{ gap: "6px" }}>
               <div className="control-label">Speed</div>
               <input type="range" min="1" max="5" value={speed} onChange={(e) => setSpeed(parseInt(e.target.value))} />
             </div>
